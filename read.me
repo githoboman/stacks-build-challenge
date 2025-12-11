@@ -1,0 +1,185 @@
+# Stacks Build Challenge - Clarity 4 Smart Contracts
+
+This project contains two production-ready smart contracts deployed on Clarity 4, showcasing advanced blockchain development patterns and state management on the Stacks blockchain.
+
+## 🚀 Deployed Contracts
+
+### 1. Multi-Party Escrow Contract
+A comprehensive escrow system with dispute resolution capabilities, enabling secure peer-to-peer transactions with arbiter oversight.
+
+### 2. Token Staking Contract with Rewards
+A sophisticated staking mechanism featuring dynamic reward multipliers and time-based reward calculations.
+
+## 📋 Prerequisites
+
+- Node.js (v16 or higher)
+- npm or yarn
+- Clarity 4 compatible development environment
+
+## 🛠️ Installation
+
+```bash
+# Clone the repository
+git clone <your-repo-url>
+cd stacks-build-challenge
+
+# Install dependencies
+npm install
+```
+
+## 🧪 Testing
+
+Run the test suite:
+
+```bash
+npm run test
+```
+
+## 📄 Contract Details
+
+### Escrow Contract (`escrow-contract.clar`)
+
+**Features:**
+- Multi-party escrow with buyer, seller, and arbiter roles
+- Five distinct states: Pending, Funded, Completed, Disputed, Cancelled
+- Platform fee system (configurable, default 2%)
+- Deadline-based escrow expiration
+- Dispute resolution mechanism
+- Secure fund transfers using `as-contract`
+
+**Key Functions:**
+- `create-escrow` - Initialize a new escrow agreement
+- `fund-escrow` - Buyer deposits funds into escrow
+- `mark-delivered` - Seller confirms delivery
+- `approve-and-release` - Buyer releases payment to seller
+- `raise-dispute` - Either party can raise a dispute
+- `resolve-dispute` - Arbiter resolves disputed transactions
+- `cancel-escrow` - Cancel unfunded or expired escrows
+
+**State Management:**
+- Pending (u1): Escrow created, awaiting funding
+- Funded (u2): Funds locked in contract
+- Completed (u3): Transaction successfully completed
+- Disputed (u4): Dispute raised, awaiting arbiter decision
+- Cancelled (u5): Escrow cancelled or expired
+
+### Staking Contract (`staking-contract.clar`)
+
+**Features:**
+- Token staking with time-based rewards
+- Dynamic reward multipliers based on stake amount
+- Automated reward calculations
+- Protection against double-staking
+
+**Reward Multipliers:**
+- 100% (1.0x) - Stakes under 500,000 tokens
+- 125% (1.25x) - Stakes of 500,000 - 999,999 tokens
+- 150% (1.5x) - Stakes of 1,000,000+ tokens
+
+**Key Functions:**
+- `stake` - Lock tokens for rewards
+- `calculate-rewards` - View accumulated rewards
+- `unstake` - Withdraw stake and claim rewards
+- `get-stake-info` - Query stake details
+- `set-reward-rate` - Admin function to adjust reward rate
+
+## 🔧 Clarity 4 Features Utilized
+
+Both contracts leverage Clarity 4 capabilities:
+
+- **`stacks-block-height`**: Used for timestamp tracking and deadline verification
+- **Advanced state management**: Complex map structures with multiple properties
+- **Pattern matching**: Extensive use of `match` for safe data handling
+- **Error handling**: Comprehensive error constants and assertions
+- **Access control**: Role-based permissions using `tx-sender` validation
+- **Secure transfers**: `as-contract` pattern for controlled fund movements
+
+## 🏗️ Project Structure
+
+```
+stacks-build-challenge/
+├── contracts/
+│   ├── escrow-contract.clar
+│   └── staking-contract.clar
+├── tests/
+│   └── *.test.ts
+├── package.json
+└── README.md
+```
+
+## 🔐 Security Considerations
+
+- All state-changing functions include proper authorization checks
+- Fund transfers use the secure `as-contract` pattern
+- Input validation on all public functions
+- Deadline enforcement prevents expired transaction execution
+- Anti-reentrancy through state checks before external calls
+
+## 📊 Error Codes
+
+### Escrow Contract
+- `u400` - Resource not found
+- `u401` - Unauthorized access
+- `u402` - Resource already exists
+- `u403` - Insufficient funds
+- `u404` - Invalid state transition
+- `u405` - Deadline not yet passed
+- `u406` - Invalid deadline (must be future block)
+- `u407` - Invalid participants (buyer cannot be seller/arbiter)
+- `u408` - Seller has not marked as delivered
+- `u409` - Platform fee exceeds maximum (10%)
+
+### Staking Contract
+- `u100` - Owner-only function
+- `u101` - Stake not found
+- `u102` - Insufficient balance
+- `u103` - Already staked
+
+## 🎯 Use Cases
+
+**Escrow Contract:**
+- Freelance payment protection
+- E-commerce transactions
+- Real estate deals
+- Digital asset sales
+- Service agreements
+
+**Staking Contract:**
+- Token holder rewards
+- Network participation incentives
+- Liquidity provision
+- Long-term holder benefits
+
+## 🚦 Deployment
+
+These contracts are deployed on Clarity 4 and are production-ready. For deployment to testnet or mainnet:
+
+1. Ensure your Stacks wallet is configured
+2. Use Clarinet or Stacks CLI for deployment
+3. Verify contract addresses after deployment
+4. Update frontend integration with contract addresses
+
+## 📝 License
+
+[Your License Here]
+
+## 👥 Contributors
+
+[Your Name/Team]
+
+## 🤝 Contributing
+
+Contributions are welcome! Please follow these steps:
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes with tests
+4. Submit a pull request
+
+## 📞 Support
+
+For issues or questions, please open an issue in the repository.
+
+---
+
+**Built with Clarity 4 on Stacks Blockchain** 🔗
