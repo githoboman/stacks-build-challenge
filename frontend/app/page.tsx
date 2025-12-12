@@ -1,25 +1,59 @@
 'use client'
 
 import React, { useState, useEffect } from 'react';
-import { AlertCircle, Wallet, TrendingUp, Gavel } from 'lucide-react';
+import { AlertCircle, Wallet, TrendingUp, Gavel, ExternalLink, Loader } from 'lucide-react';
 import { showConnect, openContractCall } from '@stacks/connect';
-import { StacksTestnet } from '@stacks/network';
-import { stringUtf8CV, uintCV, PostConditionMode } from '@stacks/transactions';
+import { StacksTestnet, StacksMainnet } from '@stacks/network';
+import {
+  uintCV,
+  principalCV,
+  stringAsciiCV,
+  PostConditionMode
+} from '@stacks/transactions';
 
 // This component demonstrates @stacks/connect and @stacks/transactions integration
 // NOTE: In actual implementation, you'd install these packages:
 // npm install @stacks/connect @stacks/transactions @stacks/network
+
+// UPDATE THESE WITH YOUR DEPLOYED ADDRESSES
+const CONTRACT_ADDRESS = 'ST9NSDHK5969YF6WJ2MRCVVAVTDENWBNTFJRVZ3E'; // From your deployment
+const NETWORK = new StacksTestnet(); // Use StacksMainnet() for production
+
+const CONTRACTS = {
+  STAKING: 'staking-contract',
+  ESCROW: 'escrow-contract'
+};
 
 const StacksBuilderDApp = () => {
   const [connected, setConnected] = useState(false);
   const [address, setAddress] = useState('');
   const [activeTab, setActiveTab] = useState('staking');
   const [txStatus, setTxStatus] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [txId, setTxId] = useState('');
   const [userSession, setUserSession] = useState<any>(null);
 
   useEffect(() => {
     import('@stacks/connect').then(({ UserSession }) => {
-      setUserSession(new UserSession());
+      const session = new UserSession();
+      setUserSession(session);
+
+      // Check if already connected
+      try {
+        if (session.isUserSignedIn()) {
+          const userData = session.loadUserData();
+          setConnected(true);
+          setAddress(userData.profile.stxAddress.testnet);
+        }
+      } catch (error: unknown) {
+        console.error('Error loading existing session:', error);
+        // Clear invalid session data
+        try {
+          session.signUserOut();
+        } catch (e: unknown) {
+          console.error('Error signing out:', e);
+        }
+      }
     });
   }, []);
 
@@ -85,8 +119,8 @@ const StacksBuilderDApp = () => {
         };
         
         await openContractCall(txOptions);
-      } catch (error: any) {
-        setTxStatus('❌ Transaction failed: ' + error.message);
+      } catch (error: unknown) {
+        setTxStatus('❌ Transaction failed: ' + (error instanceof Error ? error.message : String(error)));
         setLoading(false);
       }
     };
