@@ -2,55 +2,76 @@
 
 import React, { useState, useEffect } from 'react';
 import { AlertCircle, Wallet, TrendingUp, Gavel } from 'lucide-react';
-import { showConnect, openContractCall } from '@stacks/connect';
+import { showConnect, openContractCall, UserSession, AppConfig } from '@stacks/connect';
 import { StacksTestnet } from '@stacks/network';
-import { stringUtf8CV, uintCV, PostConditionMode } from '@stacks/transactions';
+import { stringUtf8CV, uintCV, principalCV, PostConditionMode, ClarityValue } from '@stacks/transactions';
 
-// This component demonstrates @stacks/connect and @stacks/transactions integration
-// NOTE: In actual implementation, you'd install these packages:
-// npm install @stacks/connect @stacks/transactions @stacks/network
+const CONTRACT_ADDRESS = 'ST9NSDHK5969YF6WJ2MRCVVAVTDENWBNTFJRVZ3E';
 
 const StacksBuilderDApp = () => {
   const [connected, setConnected] = useState(false);
   const [address, setAddress] = useState('');
   const [activeTab, setActiveTab] = useState('staking');
   const [txStatus, setTxStatus] = useState('');
-  const [userSession, setUserSession] = useState<any>(null);
+  const [userSession] = useState(() => {
+    const appConfig = new AppConfig(['store_write', 'publish_data']);
+    return new UserSession({ appConfig });
+  });
 
   useEffect(() => {
-    import('@stacks/connect').then(({ UserSession }) => {
-      setUserSession(new UserSession());
-    });
-  }, []);
+    if (userSession.isUserSignedIn()) {
+      const userData = userSession.loadUserData();
+      setConnected(true);
+      setAddress(userData.profile.stxAddress.testnet || userData.profile.stxAddress.mainnet);
+    }
+  }, [userSession]);
 
-  // Wallet connection using @stacks/connect
   const connectWallet = async () => {
-    if (!userSession) return;
     showConnect({
-      appDetails: { name: 'Stacks Builder DApp', icon: window.location.origin + '/logo.png' },
+      appDetails: {
+        name: 'Stacks Builder DApp',
+        icon: typeof window !== 'undefined' ? window.location.origin + '/next.svg' : ''
+      },
       redirectTo: '/',
       onFinish: () => {
+        const userData = userSession.loadUserData();
         setConnected(true);
-        setAddress(userSession!.loadUserData().profile.stxAddress.testnet);
-        setTxStatus('Wallet connected!');
+        setAddress(userData.profile.stxAddress.testnet || userData.profile.stxAddress.mainnet);
+        setTxStatus('Wallet connected successfully!');
       },
-      userSession: userSession!,
+      userSession: userSession,
     });
   };
 
-  // Contract call using @stacks/connect and @stacks/transactions
-  const callContract = async (contractName: string, functionName: string, args: string[]) => {
-    if (!userSession) return;
-    const txOptions = {
-      contractAddress: 'SP2...', // Replace with actual deployed contract address
-      contractName: contractName,
-      functionName: functionName,
-      functionArgs: args.map(arg => uintCV(parseInt(arg))), // Adjust based on arg types
-      network: new StacksTestnet(),
-      postConditionMode: PostConditionMode.Deny,
-      onFinish: (data: any) => { setTxStatus(`Transaction: ${data.txId}`); }
-    };
-    await openContractCall(txOptions);
+  const callContract = async (
+    contractName: string,
+    functionName: string,
+    args: ClarityValue[]
+  ) => {
+    if (!userSession.isUserSignedIn()) {
+      setTxStatus('Please connect your wallet first');
+      return;
+    }
+
+    try {
+      const txOptions = {
+        contractAddress: CONTRACT_ADDRESS,
+        contractName: contractName,
+        functionName: functionName,
+        functionArgs: args,
+        network: new StacksTestnet(),
+        postConditionMode: PostConditionMode.Allow,
+        onFinish: (data: any) => {
+          setTxStatus(`Transaction submitted: ${data.txId}`);
+        },
+        onCancel: () => {
+          setTxStatus('Transaction cancelled');
+        }
+      };
+      await openContractCall(txOptions);
+    } catch (error) {
+      setTxStatus(`Error: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    }
   };
 
   const StakingInterface = () => {
@@ -58,7 +79,7 @@ const StacksBuilderDApp = () => {
     
     return (
       <div className="space-y-4">
-        <div className="bg-gradient-to-r from-purple-500 to-pink-500 p-6 rounded-lg text-white">
+        <div className="bg-gradient-to-r from-blue-600 to-cyan-500 p-6 rounded-lg text-white shadow-lg">
           <TrendingUp className="w-8 h-8 mb-2" />
           <h3 className="text-xl font-bold">Token Staking</h3>
           <p className="text-sm opacity-90">Earn rewards by staking your tokens</p>
@@ -89,24 +110,24 @@ const StacksBuilderDApp = () => {
             </button>
             <button 
               onClick={() => setStakeAmount('1000000')}
-              className="p-2 bg-purple-100 rounded hover:bg-purple-200 text-sm"
+              className="p-2 bg-cyan-100 rounded hover:bg-cyan-200 text-sm"
             >
               1M (150%)
             </button>
           </div>
           
           <button
-            onClick={() => callContract('staking-contract', 'stake', [stakeAmount])}
+            onClick={() => callContract('staking-contract', 'stake', [uintCV(Number(stakeAmount))])}
             disabled={!connected || !stakeAmount}
-            className="w-full bg-purple-600 text-white p-3 rounded-lg font-semibold hover:bg-purple-700 disabled:bg-gray-300 disabled:cursor-not-allowed"
+            className="w-full bg-gradient-to-r from-blue-600 to-cyan-600 text-white p-3 rounded-lg font-semibold hover:from-blue-700 hover:to-cyan-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-all"
           >
             {connected ? 'Stake Tokens' : 'Connect Wallet First'}
           </button>
-          
+
           <button
             onClick={() => callContract('staking-contract', 'unstake', [])}
             disabled={!connected}
-            className="w-full mt-2 bg-red-600 text-white p-3 rounded-lg font-semibold hover:bg-red-700 disabled:bg-gray-300 disabled:cursor-not-allowed"
+            className="w-full mt-2 bg-gradient-to-r from-red-600 to-orange-600 text-white p-3 rounded-lg font-semibold hover:from-red-700 hover:to-orange-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-all"
           >
             Unstake and Claim Rewards
           </button>
@@ -138,7 +159,7 @@ const StacksBuilderDApp = () => {
     
     return (
       <div className="space-y-4">
-        <div className="bg-gradient-to-r from-orange-500 to-red-500 p-6 rounded-lg text-white">
+        <div className="bg-gradient-to-r from-green-600 to-emerald-500 p-6 rounded-lg text-white shadow-lg">
           <Gavel className="w-8 h-8 mb-2" />
           <h3 className="text-xl font-bold">Secure Escrow</h3>
           <p className="text-sm opacity-90">Safe transactions with dispute resolution</p>
@@ -191,9 +212,15 @@ const StacksBuilderDApp = () => {
           />
           
           <button
-            onClick={() => callContract('escrow-contract', 'create-escrow', [seller, arbiter, amount, deadline, description])}
-            disabled={!connected}
-            className="w-full bg-orange-600 text-white p-3 rounded-lg font-semibold hover:bg-orange-700 disabled:bg-gray-300"
+            onClick={() => callContract('escrow-contract', 'create-escrow', [
+              principalCV(seller),
+              principalCV(arbiter),
+              uintCV(Number(amount)),
+              uintCV(Number(deadline)),
+              stringUtf8CV(description)
+            ])}
+            disabled={!connected || !seller || !arbiter || !amount || !deadline}
+            className="w-full bg-gradient-to-r from-green-600 to-emerald-600 text-white p-3 rounded-lg font-semibold hover:from-green-700 hover:to-emerald-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-all"
           >
             Create Escrow
           </button>
@@ -226,13 +253,13 @@ const StacksBuilderDApp = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-100 via-blue-50 to-pink-100 p-4">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-cyan-50 to-teal-50 p-4">
       <div className="max-w-4xl mx-auto">
         {/* Header */}
         <div className="bg-white rounded-xl shadow-lg p-6 mb-6">
           <div className="flex justify-between items-center">
             <div>
-              <h1 className="text-3xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+              <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent">
                 Stacks Builder DApp
               </h1>
               <p className="text-gray-600 text-sm">Using @stacks/connect & @stacks/transactions</p>
@@ -241,9 +268,9 @@ const StacksBuilderDApp = () => {
             <button
               onClick={connectWallet}
               className={`flex items-center gap-2 px-6 py-3 rounded-lg font-semibold transition-all ${
-                connected 
-                  ? 'bg-green-500 text-white' 
-                  : 'bg-gradient-to-r from-purple-600 to-pink-600 text-white hover:shadow-lg'
+                connected
+                  ? 'bg-green-500 text-white shadow-md'
+                  : 'bg-gradient-to-r from-blue-600 to-cyan-600 text-white hover:shadow-lg hover:from-blue-700 hover:to-cyan-700'
               }`}
             >
               <Wallet className="w-5 h-5" />
@@ -267,7 +294,7 @@ const StacksBuilderDApp = () => {
                 onClick={() => setActiveTab(id)}
                 className={`flex-1 flex items-center justify-center gap-2 p-3 rounded-lg font-semibold transition-all ${
                   activeTab === id
-                    ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-md'
+                    ? 'bg-gradient-to-r from-blue-600 to-cyan-600 text-white shadow-md'
                     : 'text-gray-600 hover:bg-gray-100'
                 }`}
               >
