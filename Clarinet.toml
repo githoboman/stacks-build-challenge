@@ -25,6 +25,11 @@ path = 'contracts/staking-contract.clar'
 clarity_version = 3
 epoch = 'latest'
 
+[contracts.streak-counter]
+path = 'contracts/streak-counter.clar'
+clarity_version = 3
+epoch = 'latest'
+
 [contracts.token-timelock]
 path = 'contracts/token-timelock.clar'
 clarity_version = 3
