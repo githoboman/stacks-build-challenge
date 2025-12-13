@@ -9,6 +9,13 @@ plan:
     - id: 0
       transactions:
         - contract-publish:
+            contract-name: doaa
+            expected-sender: ST9NSDHK5969YF6WJ2MRCVVAVTDENWBNTFJRVZ3E
+            cost: 108570
+            path: "contracts\\doaa.clar"
+            anchor-block-only: true
+            clarity-version: 3
+        - contract-publish:
             contract-name: escrow-contract
             expected-sender: ST9NSDHK5969YF6WJ2MRCVVAVTDENWBNTFJRVZ3E
             cost: 64220

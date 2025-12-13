@@ -66,16 +66,16 @@ plan:
         - emulated-contract-publish:
             contract-name: doaa
             emulated-sender: ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM
-            path: contracts/doaa.clar
+            path: "contracts\\doaa.clar"
             clarity-version: 3
         - emulated-contract-publish:
             contract-name: escrow-contract
             emulated-sender: ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM
-            path: contracts/escrow-contract.clar
+            path: "contracts\\escrow-contract.clar"
             clarity-version: 3
         - emulated-contract-publish:
             contract-name: staking-contract
             emulated-sender: ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM
-            path: contracts/staking-contract.clar
+            path: "contracts\\staking-contract.clar"
             clarity-version: 3
       epoch: "3.2"
