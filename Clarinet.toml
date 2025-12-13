@@ -5,6 +5,11 @@ authors = []
 telemetry = true
 cache_dir = '.\.cache'
 requirements = []
+[contracts.doaa]
+path = 'contracts/doaa.clar'
+clarity_version = 3
+epoch = 'latest'
+
 [contracts.escrow-contract]
 path = 'contracts/escrow-contract.clar'
 clarity_version = 3
