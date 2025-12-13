@@ -20,6 +20,11 @@ path = 'contracts/reputation-system.clar'
 clarity_version = 3
 epoch = 'latest'
 
+[contracts.simple-market-place]
+path = 'contracts/simple-market-place.clar'
+clarity_version = 3
+epoch = 'latest'
+
 [contracts.staking-contract]
 path = 'contracts/staking-contract.clar'
 clarity_version = 3
