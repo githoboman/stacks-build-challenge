@@ -1,0 +1,91 @@
+;; Token Timelock Tests - Clarity 4
+
+(define-public (test-create-timelock)
+  (match (contract-call? .token-timelock create-timelock u1000 (+ block-height u100))
+    lock-id (begin
+      (asserts! (is-eq lock-id u0) (err u1))
+      (let (
+        (timelock (unwrap! (contract-call? .token-timelock get-timelock tx-sender lock-id) (err u2)))
+      )
+        (asserts! (is-eq (get amount timelock) u1000) (err u3))
+        (asserts! (is-eq (get unlock-height timelock) (+ block-height u100)) (err u4))
+        (asserts! (not (get withdrawn timelock)) (err u5))
+        (asserts! (is-eq (get created-at timelock) block-height) (err u6))
+        (ok true)
+      )
+    )
+    error (err error)
+  )
+)
+
+(define-public (test-user-lock-count)
+  (begin
+    (try! (contract-call? .token-timelock create-timelock u100 (+ block-height u50)))
+    (try! (contract-call? .token-timelock create-timelock u200 (+ block-height u75)))
+    (let (
+      (count (contract-call? .token-timelock get-user-lock-count tx-sender))
+    )
+      (asserts! (>= count u2) (err u7))
+      (ok true)
+    )
+  )
+)
+
+(define-public (test-invalid-unlock-height)
+  (match (contract-call? .token-timelock create-timelock u100 (- block-height u1))
+    success (err u8)
+    error (ok true)
+  )
+)
+
+(define-public (test-blocks-until-unlock)
+  (match (contract-call? .token-timelock create-timelock u500 (+ block-height u200))
+    lock-id (match (contract-call? .token-timelock get-blocks-until-unlock tx-sender lock-id)
+      blocks (begin
+        (asserts! (is-eq blocks u200) (err u9))
+        (ok true)
+      )
+      error (err error)
+    )
+    error (err error)
+  )
+)
+
+(define-public (test-lock-duration-string)
+  (match (contract-call? .token-timelock create-timelock u300 (+ block-height u150))
+    lock-id (match (contract-call? .token-timelock get-lock-duration-string tx-sender lock-id)
+      duration (begin
+        (asserts! (is-eq duration "150") (err u10))
+        (ok true)
+      )
+      error (err error)
+    )
+    error (err error)
+  )
+)
+
+(define-public (test-locked-balance)
+  (begin
+    (try! (contract-call? .token-timelock create-timelock u1000 (+ block-height u100)))
+    (try! (contract-call? .token-timelock create-timelock u2000 (+ block-height u200)))
+    (let (
+      (balance (contract-call? .token-timelock get-locked-balance tx-sender))
+    )
+      (asserts! (is-eq balance u3000) (err u11))
+      (ok true)
+    )
+  )
+)
+
+(define-public (test-get-timelock-details)
+  (match (contract-call? .token-timelock create-timelock u500 (+ block-height u75))
+    lock-id (let (
+      (timelock (unwrap! (contract-call? .token-timelock get-timelock tx-sender lock-id) (err u12)))
+    )
+      (asserts! (is-eq (get amount timelock) u500) (err u13))
+      (asserts! (is-eq (get withdrawn timelock) false) (err u14))
+      (ok true)
+    )
+    error (err error)
+  )
+)

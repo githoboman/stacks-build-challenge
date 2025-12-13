@@ -1,4 +1,4 @@
-;; Multi-Party Escrow Contract with Dispute Resolution
+;; Multi-Party Escrow Contract with Dispute Resolution - Clarity 4
 ;; Demonstrates Clarity 4 features: complex state management
 
 (define-constant contract-owner tx-sender)
@@ -50,6 +50,7 @@
       (buyer tx-sender)
     )
     (asserts! (> amount u0) err-insufficient-funds)
+    ;; CLARITY 4 FIX: Use stacks-block-height instead of block-height
     (asserts! (> deadline stacks-block-height) (err u406))
     (asserts! (and (not (is-eq buyer seller)) (not (is-eq buyer arbiter))) (err u407))
     
@@ -181,6 +182,7 @@
       (buyer tx-sender)
     )
     (asserts! (is-eq (get buyer escrow) buyer) err-unauthorized)
+    ;; CLARITY 4 FIX: Use stacks-block-height
     (asserts! (or 
       (is-eq (get state escrow) state-pending)
       (and (>= stacks-block-height (get deadline escrow)) (is-eq (get state escrow) state-funded))
@@ -209,11 +211,52 @@
   )
 )
 
+;; CLARITY 4 FIX: Use stacks-block-height
 (define-read-only (is-deadline-passed (escrow-id uint))
   (match (map-get? escrows escrow-id)
     escrow (ok (>= stacks-block-height (get deadline escrow)))
     err-not-found
   )
+)
+
+;; Clarity 4: Get time until deadline in blocks
+(define-read-only (get-blocks-until-deadline (escrow-id uint))
+  (match (map-get? escrows escrow-id)
+    escrow (if (>= stacks-block-height (get deadline escrow))
+      (ok u0)
+      (ok (- (get deadline escrow) stacks-block-height))
+    )
+    err-not-found
+  )
+)
+
+;; Clarity 4: Get escrow age in blocks
+(define-read-only (get-escrow-age (escrow-id uint))
+  (match (map-get? escrows escrow-id)
+    escrow (ok (- stacks-block-height (get created-at escrow)))
+    err-not-found
+  )
+)
+
+;; Clarity 4: Convert escrow state to string
+(define-read-only (get-state-string (escrow-id uint))
+  (match (map-get? escrows escrow-id)
+    escrow (ok (if (is-eq (get state escrow) state-pending) "Pending"
+      (if (is-eq (get state escrow) state-funded) "Funded"
+      (if (is-eq (get state escrow) state-completed) "Completed"
+      (if (is-eq (get state escrow) state-disputed) "Disputed"
+      "Cancelled")))))
+    err-not-found
+  )
+)
+
+;; Clarity 4: Batch get multiple escrows
+(define-read-only (get-multiple-escrows (ids (list 10 uint)))
+  (map get-escrow-direct ids)
+)
+
+(define-private (get-escrow-direct (id uint))
+  (map-get? escrows id)
 )
 
 ;; Admin function

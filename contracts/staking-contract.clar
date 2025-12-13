@@ -1,5 +1,4 @@
-;; Token Staking Contract with Rewards
-;; Demonstrates Clarity 4 features: slice?, buff-to-int-be, int-to-buff
+
 
 (define-constant contract-owner tx-sender)
 (define-constant err-owner-only (err u100))

@@ -1,6 +1,3 @@
-;; DAO Governance Contract - Complete Implementation
-;; Demonstrates Clarity 4 features with advanced voting patterns
-;; Built for Stacks Builder Challenges Week 1
 
 (define-constant contract-owner tx-sender)
 (define-constant err-unauthorized (err u300))
