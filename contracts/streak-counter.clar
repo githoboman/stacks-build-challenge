@@ -26,7 +26,7 @@
 (define-public (check-in)
   (let (
     (user tx-sender)
-    (current-block block-height)
+    (current-block stacks-block-height)
     (user-data (get-user-streak user))
     (last-check (get last-check-in user-data))
     (blocks-since-last (- current-block last-check))
@@ -54,7 +54,7 @@
   (let (
     (user-data (get-user-streak user))
     (last-check (get last-check-in user-data))
-    (blocks-since (- block-height last-check))
+    (blocks-since (- stacks-block-height last-check))
   )
     (if (is-eq last-check u0)
       {active: false, at-risk: false}

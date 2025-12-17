@@ -74,8 +74,28 @@ plan:
             path: "contracts\\escrow-contract.clar"
             clarity-version: 3
         - emulated-contract-publish:
+            contract-name: reputation-system
+            emulated-sender: ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM
+            path: "contracts\\reputation-system.clar"
+            clarity-version: 3
+        - emulated-contract-publish:
+            contract-name: simple-market-place
+            emulated-sender: ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM
+            path: "contracts\\simple-market-place.clar"
+            clarity-version: 3
+        - emulated-contract-publish:
             contract-name: staking-contract
             emulated-sender: ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM
             path: "contracts\\staking-contract.clar"
+            clarity-version: 3
+        - emulated-contract-publish:
+            contract-name: streak-counter
+            emulated-sender: ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM
+            path: "contracts\\streak-counter.clar"
+            clarity-version: 3
+        - emulated-contract-publish:
+            contract-name: token-timelock
+            emulated-sender: ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM
+            path: "contracts\\token-timelock.clar"
             clarity-version: 3
       epoch: "3.2"

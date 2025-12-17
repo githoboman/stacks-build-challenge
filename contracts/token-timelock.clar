@@ -48,7 +48,7 @@
     (user tx-sender)
     (lock-id (get-user-lock-count user))
   )
-    (asserts! (> unlock-height block-height) err-invalid-unlock-height)
+    (asserts! (> unlock-height stacks-block-height) err-invalid-unlock-height)
     (try! (stx-transfer? amount tx-sender (as-contract tx-sender)))
     
     (map-set timelocks {user: user, lock-id: lock-id} {
@@ -66,7 +66,7 @@
     (user tx-sender)
     (timelock (unwrap! (get-timelock user lock-id) err-not-found))
   )
-    (asserts! (>= block-height (get unlock-height timelock)) err-not-unlocked)
+    (asserts! (>= stacks-block-height (get unlock-height timelock)) err-not-unlocked)
     (asserts! (not (get withdrawn timelock)) err-already-withdrawn)
     
     (try! (as-contract (stx-transfer? (get amount timelock) tx-sender user)))

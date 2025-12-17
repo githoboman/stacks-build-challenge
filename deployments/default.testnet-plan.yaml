@@ -11,22 +11,50 @@ plan:
         - contract-publish:
             contract-name: doaa
             expected-sender: ST9NSDHK5969YF6WJ2MRCVVAVTDENWBNTFJRVZ3E
-            cost: 108570
+            cost: 106930
             path: "contracts\\doaa.clar"
             anchor-block-only: true
             clarity-version: 3
         - contract-publish:
             contract-name: escrow-contract
             expected-sender: ST9NSDHK5969YF6WJ2MRCVVAVTDENWBNTFJRVZ3E
-            cost: 64220
+            cost: 77740
             path: "contracts\\escrow-contract.clar"
+            anchor-block-only: true
+            clarity-version: 3
+        - contract-publish:
+            contract-name: reputation-system
+            expected-sender: ST9NSDHK5969YF6WJ2MRCVVAVTDENWBNTFJRVZ3E
+            cost: 35970
+            path: "contracts\\reputation-system.clar"
+            anchor-block-only: true
+            clarity-version: 3
+        - contract-publish:
+            contract-name: simple-market-place
+            expected-sender: ST9NSDHK5969YF6WJ2MRCVVAVTDENWBNTFJRVZ3E
+            cost: 17600
+            path: "contracts\\simple-market-place.clar"
             anchor-block-only: true
             clarity-version: 3
         - contract-publish:
             contract-name: staking-contract
             expected-sender: ST9NSDHK5969YF6WJ2MRCVVAVTDENWBNTFJRVZ3E
-            cost: 27770
+            cost: 26670
             path: "contracts\\staking-contract.clar"
+            anchor-block-only: true
+            clarity-version: 3
+        - contract-publish:
+            contract-name: streak-counter
+            expected-sender: ST9NSDHK5969YF6WJ2MRCVVAVTDENWBNTFJRVZ3E
+            cost: 25940
+            path: "contracts\\streak-counter.clar"
+            anchor-block-only: true
+            clarity-version: 3
+        - contract-publish:
+            contract-name: token-timelock
+            expected-sender: ST9NSDHK5969YF6WJ2MRCVVAVTDENWBNTFJRVZ3E
+            cost: 22250
+            path: "contracts\\token-timelock.clar"
             anchor-block-only: true
             clarity-version: 3
       epoch: "3.2"

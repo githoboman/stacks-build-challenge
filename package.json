@@ -7,7 +7,8 @@
   "scripts": {
     "test": "vitest run",
     "test:report": "vitest run -- --coverage --costs",
-    "test:watch": "chokidar \"tests/**/*.ts\" \"contracts/**/*.clar\" -c \"npm run test:report\""
+    "test:watch": "chokidar \"tests/**/*.ts\" \"contracts/**/*.clar\" -c \"npm run test:report\"",
+    "webhook": "node webhook-handler.js"
   },
   "author": "",
   "license": "ISC",
@@ -16,6 +17,7 @@
     "@stacks/transactions": "^7.2.0",
     "@types/node": "^24.4.0",
     "chokidar-cli": "^3.0.0",
+    "express": "^4.18.2",
     "vitest": "^3.2.4",
     "vitest-environment-clarinet": "^2.3.0"
   },

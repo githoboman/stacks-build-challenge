@@ -14,7 +14,7 @@
   {from: principal, to: principal}
   {
     score: int,
-    block-height: uint
+    stacks-block-height: uint
   }
 )
 
@@ -89,7 +89,7 @@
       
       (map-set endorsements {from: tx-sender, to: user} {
         score: score,
-        block-height: block-height
+        stacks-block-height: stacks-block-height
       })
       
       (ok new-score)
@@ -124,8 +124,8 @@
   (match (get-endorsement from to)
     endorsement (ok {
       score: (get score endorsement),
-      block: (get block-height endorsement),
-      blocks-ago: (- block-height (get block-height endorsement))
+      block: (get stacks-block-height endorsement),
+      blocks-ago: (- stacks-block-height (get stacks-block-height endorsement))
     })
     (err u404)
   )
